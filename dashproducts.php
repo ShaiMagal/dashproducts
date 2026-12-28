@@ -33,13 +33,13 @@ class dashproducts extends Module
     {
         $this->name = 'dashproducts';
         $this->tab = 'administration';
-        $this->version = '2.1.4';
+        $this->version = '2.2.1';
         $this->author = 'PrestaShop';
 
         parent::__construct();
         $this->displayName = $this->trans('Dashboard Products', [], 'Modules.Dashproducts.Admin');
         $this->description = $this->trans('Enrich your stats: display a table of your latest orders and a ranking of your products.', [], 'Modules.Dashproducts.Admin');
-        $this->ps_versions_compliancy = ['min' => '1.7.6.0', 'max' => _PS_VERSION_];
+        $this->ps_versions_compliancy = ['min' => '8.2.0', 'max' => _PS_VERSION_];
     }
 
     public function install()
@@ -119,7 +119,7 @@ class dashproducts extends Module
                     ]),
                     Tools::htmlentitiesUTF8($order['firstname']),
                     Tools::htmlentitiesUTF8($order['lastname'])
-                ) : $this->trans('Deleted customer', [], 'AdminGlobal'),
+                ) : $this->trans('Deleted customer', [], 'Admin.Global'),
                 'class' => 'text-left',
             ];
             $tr[] = [
@@ -148,7 +148,7 @@ class dashproducts extends Module
                 'id' => 'details',
                 'value' => '',
                 'class' => 'text-right',
-                'wrapper_start' => '<a class="btn btn-default" href="index.php?controller=AdminOrders&id_order=' . (int) $order['id_order'] . '&vieworder&token=' . Tools::getAdminTokenLite('AdminOrders') . '" title="' . $this->trans('Details', [], 'Modules.Dashproducts.Admin') . '"><i class="icon-search"></i>',
+                'wrapper_start' => '<a class="btn btn-default" href="' . $this->context->link->getAdminLink('AdminOrders', true, [], ['id_order' => (int) $order['id_order'], 'vieworder' => 1]) . '" title="' . $this->trans('Details', [], 'Modules.Dashproducts.Admin') . '"><i class="icon-search"></i>',
                 'wrapper_end' => '</a>',
             ];
 
@@ -198,7 +198,7 @@ class dashproducts extends Module
 					SELECT
 						`product_id`,
 						`product_name`,
-						SUM(`product_quantity`-`product_quantity_refunded`-`product_quantity_return`-`product_quantity_reinjected`) as total,
+						SUM(`product_quantity`-`product_quantity_refunded`-`product_quantity_return`) as total,
 						p.`price` as price,
 						pa.`price` as price_attribute,
 						SUM(`total_price_tax_excl` / `conversion_rate`) as sales,
@@ -224,6 +224,7 @@ class dashproducts extends Module
                 }
 
                 $productCategoryId = $product_obj->getDefaultCategory();
+                // @phpstan-ignore-next-line (Need for 8.2.x)
                 if (is_array($productCategoryId) && isset($productCategoryId['id_category_default'])) {
                     $productCategoryId = $productCategoryId['id_category_default'];
                 }
@@ -232,7 +233,7 @@ class dashproducts extends Module
                 $img = '';
                 if (($row_image = Product::getCover($product_obj->id)) && $row_image['id_image']) {
                     $image = new Image((int) $row_image['id_image']);
-                    $path_to_image = (defined('_PS_PRODUCT_IMG_DIR_') ? _PS_PRODUCT_IMG_DIR_ : _PS_PROD_IMG_DIR_) . $image->getExistingImgPath() . '.' . $this->context->controller->imageType;
+                    $path_to_image = _PS_PRODUCT_IMG_DIR_ . $image->getExistingImgPath() . '.' . $this->context->controller->imageType;
                     $img = ImageManager::thumbnail($path_to_image, 'product_mini_' . $row_image['id_image'] . '.' . $this->context->controller->imageType, 45, $this->context->controller->imageType);
                 }
 
@@ -328,7 +329,7 @@ class dashproducts extends Module
                     $img = '';
                     if (($row_image = Product::getCover($product_obj->id)) && $row_image['id_image']) {
                         $image = new Image((int) $row_image['id_image']);
-                        $path_to_image = (defined('_PS_PRODUCT_IMG_DIR_') ? _PS_PRODUCT_IMG_DIR_ : _PS_PROD_IMG_DIR_) . $image->getExistingImgPath() . '.' . $this->context->controller->imageType;
+                        $path_to_image = _PS_PRODUCT_IMG_DIR_ . $image->getExistingImgPath() . '.' . $this->context->controller->imageType;
                         $img = ImageManager::thumbnail(
                             $path_to_image,
                             'product_mini_' . $product_obj->id . '.' . $this->context->controller->imageType,
